@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>AzulZero · 训练控制台</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f4f6f9;color:#15243c;font:14px/1.55 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+main,header>div{width:min(1360px,94%);margin:auto}header{background:#122541;color:white}header>div,.row,.tools,.legend{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header>div{min-height:66px}.logo{font:700 22px "Segoe UI",sans-serif;letter-spacing:-.6px;display:flex;align-items:center;gap:11px}.tile{display:grid;grid-template-columns:1fr 1fr;gap:3px;transform:rotate(45deg);width:26px;height:26px;margin:0 6px}.tile i{background:#89afff;border-radius:3px 7px}.tile i:nth-child(2){background:#fdb957}.tile i:nth-child(3){background:#57d9bf}.tile i:nth-child(4){background:white}
+header small{color:#b5c6df}small,.sub,.axis,footer{font-size:12px;color:#607089}.mono{font-family:Consolas,monospace}.dot:before{content:"";display:inline-block;height:7px;width:7px;background:currentColor;border-radius:50%;margin-right:7px}#link{color:#83e7c5}
+h1,h2,h3,p{margin:0}h1{font-size:26px;letter-spacing:-.5px}h2{font-size:17px}h3{font-size:13px;font-weight:500;color:#596b85}.hero{margin:26px 0 18px}.label{display:flex;align-items:center;gap:12px}.tag{white-space:nowrap;border-radius:24px;padding:4px 12px;background:#d9eee7;color:#08765b;font-size:12px;font-weight:600}.tag.off{background:#e6ebf4;color:#576581}.tag.busy{background:#dee9ff;color:#194bba}
+button,input{font:inherit;border:1px solid #d4dce8;background:white;color:#203654;border-radius:8px;padding:9px 16px;font-weight:500;cursor:pointer}input{padding:9px 5px 9px 11px;width:80px;cursor:text}.tools{flex-wrap:wrap;gap:8px}button:hover{border-color:#2b60ed;color:#1548bf}button.primary{background:#2159d9;color:white;border-color:transparent}button.primary:hover{background:#1644ae}button:disabled{opacity:.55;cursor:default}
+.grid{display:grid;gap:16px;margin-bottom:16px}.metrics{grid-template-columns:repeat(4,1fr)}.wide{grid-template-columns:1.46fr 1fr}
+article{background:white;border-radius:14px;padding:20px 22px;border:1px solid #dfe5ed;min-width:0;box-shadow:0 2px 4px #304b8204}
+.num{font-size:30px;font-weight:650;letter-spacing:-1px;line-height:1.6}.num small{font-size:13px;letter-spacing:0;font-weight:400;margin-left:6px}
+.track{height:5px;background:#edf1f6;border-radius:10px;overflow:hidden;margin:8px 0 10px}.track b{display:block;border-radius:10px;height:100%;background:#2562e3;transition:width .3s}#spark{height:23px;margin:1px 0;display:block;width:100%}
+.legend{font-size:12px;justify-content:flex-start;gap:17px}.axis{fill:#65758d;font:12px "Segoe UI","Microsoft YaHei UI"}#chart{display:block;width:100%;margin:7px 0 5px;min-height:180px}
+.modes{border-radius:8px;padding:3px;display:flex;gap:1px;background:#eff3f8}.modes button{font-size:13px;background:none;border:none;border-radius:6px;padding:5px 12px;color:#52627a}.modes .on{background:white;font-weight:600;box-shadow:0 1px 5px #24365e1c;color:#1b50cf}
+#against{display:grid;gap:17px;margin:23px 0 19px}.rival{display:grid;grid-template-columns:55px 1fr 58px;gap:12px;align-items:center;font-size:13px}.rival strong{text-align:right}.rival .track{height:10px;margin:0;position:relative}.rival i{position:absolute;top:0;height:100%;width:2px;background:#182f55aa}.muted{color:#8797aa}
+#board{overflow:auto}table{width:100%;border-collapse:collapse;margin-top:14px;font-size:13px;white-space:nowrap}td,th{text-align:right;padding:11px 14px;border-bottom:1px solid #e9edf3}th{background:#f5f7fa;font-weight:500;color:#607089}th:first-child,td:first-child,th:nth-child(2),td:nth-child(2){text-align:left}tbody tr:first-child td:first-child{color:#99550c;font-weight:700}tbody tr:hover{background:#f9fbfe}.rate{color:#194fc2;font-size:16px;font-weight:650}footer{margin:14px 0 26px}#info{margin-top:4px;overflow-wrap:anywhere}#warning{white-space:pre-wrap;color:#96311f}details{font-size:12px;color:#576982}summary{cursor:pointer}#versions{max-height:330px;overflow:auto}#version{margin-top:10px}#plans{font-size:12px;text-align:right;margin-top:5px;color:#607089}
+@media(max-width:1020px){.wide,.metrics{grid-template-columns:1fr 1fr}.hero{flex-wrap:wrap}.legend{gap:7px}.row{flex-wrap:wrap}article{padding:17px}.tools{justify-content:flex-start}#plans{text-align:left}}
+@media(max-width:780px){.wide{grid-template-columns:1fr}.grid{gap:10px}.num{font-size:25px}header small:first-of-type:not(#link){display:none}main{width:95%}article{padding:15px}h1{font-size:22px}.tools button{padding:8px 10px}.hero{margin:17px 0}#chart{min-height:140px}.num small{font-size:11px}.label{gap:6px}.logo{font-size:19px}}
+</style></head>
+<body>
+<header><div><div class="logo"><span class="tile"><i></i><i></i><i></i><i></i></span>AzulZero</div><div class="row"><small id="hardware">本地训练</small><small id="link" class="dot">正在连接</small></div></div></header>
+<main>
+<div class="row hero"><div><div class="label"><h1>训练控制台</h1><span id="status" class="tag off">等待数据</span></div><p id="info" class="sub"></p></div>
+<div><div class="tools"><label>迭代 <input id="iterations" type="number" min="1" max="5000" value="30"></label><button id="new">从头训练</button><button id="extend" class="primary">追加训练</button><button id="resume" class="primary" hidden>继续原计划</button><button id="pause" hidden>保存并暂停</button></div><p id="plans"></p></div></div>
+<div id="warning" role="alert"></div>
+<div class="grid metrics">
+<article><h3>累计自我对弈</h3><div id="games" class="num">—</div><div class="track"><b id="progress"></b></div><div class="sub" id="split"></div></article>
+<article><h3>训练速度</h3><div id="speed" class="num">—</div><svg id="spark" viewBox="0 0 240 23" preserveAspectRatio="none"></svg><div class="sub" id="speedtip">最近一次迭代，不含评测</div></article>
+<article><h3>GPU 利用率</h3><div id="util" class="num">—</div><div class="track"><b style="background:#008e85" id="ug"></b></div><p class="sub" id="temp"></p></article>
+<article><h3>显存使用</h3><div id="memory" class="num">—</div><div class="track"><b style="background:#7559cd" id="mg"></b></div><p id="mtip" class="sub"></p></article>
+</div>
+<div class="grid wide">
+<article><div class="row"><h2>棋力变化</h2><div class="legend"><span class="dot" style="color:#2159d9">双人</span><span class="dot" style="color:#008677">三人</span><span class="dot" style="color:#bb6906">四人</span></div></div>
+<p class="sub" id="charttip"></p>
+<svg id="chart" viewBox="0 0 620 215" role="img" aria-label="按人数分别显示内部 Elo 曲线"></svg><div class="sub" id="chartkey"></div></article>
+<article><div class="row"><h2>对手胜率</h2><div class="modes" id="switch"></div></div><div class="sub" id="rivalTip"></div>
+<div id="against"></div><div class="sub" id="vsinfo"></div><details><summary>如何解读数据</summary>每局只放入一个模型，其余座位均使用指定对手。轮流换座，平局按冠军人数均分。细线代表各座位机会相同时的冠军份额。</details></article></div>
+<article id="board"><div class="row"><h2 id="ranktitle">历史排行榜</h2><small id="best"></small></div><div class="sub" id="version"></div><div id="versions"><table><thead><tr><th>排名</th><th>版本 · 迭代</th><th>本模式局数</th><th>内部 Elo</th><th>95% 估计区间</th><th>对贪心</th><th>对布局</th><th>对防守</th></tr></thead><tbody id="tbody"></tbody></table></div></article>
+<footer>内部 Elo 以贪心为 1500 分，同桌逐一比较名次。各人数独立计分，固定种子只用于版本比较。冠军权重按实测最高分保存，区间重叠时暂无充分证据表明棋力有提升。</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id),txt=(id,s)=>$(id).textContent=s, pct=x=>(100*x).toFixed(1)+'%', fmt=x=>x.toLocaleString('zh-CN');
+const rivals={random:'随机',greedy:'贪心',builder:'布局',defender:'防守'}, modes=['双人','三人','四人'],colors=['#2159d9','#008677','#bb6906'];
+let mode=2,s=null,waiting=false;
+function num(id,v,suffix){$(id).innerHTML=v+'<small>'+suffix+'</small>'}
+function bar(id,p){$(id).style.width=Math.min(p,100)+'%'}
+function plan(){
+ const i=Number($('iterations').value), g=(s?.config.games_per_mode||32)*3;
+ txt('plans',s?.active?'暂停将在完整迭代或当前评测结束后生效':('追加 '+fmt(g*i)+' 局 · 每 10 次迭代及结束时评测'));
+}
+$('iterations').oninput=plan;
+function plots(){
+ const a=s.rows, series=a.filter(r=>s.lineage.includes(r.run));
+ if(!series.length){txt('charttip','等待首次完整评测');return}
+ const lo=Math.min(1450,...series.map(r=>r.rating)),hi=Math.max(1550,...series.map(r=>r.rating));
+ const step=Math.ceil((hi-lo+20)/100)*25, bot=Math.floor(((lo+hi)/2-2*step)/5)*5;
+ const y=v=>179-(v-bot)*155/(step*4);
+ let out='';
+ for(let k=0;k<=4;k++){
+   const v=bot+k*step;
+   out+='<path stroke="#e4eaf2" d="M48 '+y(v)+'H592"/><text class="axis" x="0" y="'+(y(v)+4)+'">'+v+'</text>';
+ }
+ out+='<path stroke="#8191a7" stroke-dasharray="5 5" d="M48 '+y(1500)+'H592"/>';
+ const its=[...new Set(series.map(r=>r.iteration))],x=i=>its.length===1?314:54+525*(i-its[0])/(its.at(-1)-its[0]);
+ its.forEach((it,k)=>{if(k%Math.ceil(its.length/7)==0 || (k===its.length-1 && x(it)-x(its[k-1])>45))out+='<text class="axis" text-anchor="middle" x="'+x(it)+'" y="203">'+it+'</text>'})
+ for(let n=2;n<=4;n++){
+  const points=series.filter(r=>r.players===n),color=colors[n-2],c=r=>x(r.iteration)+','+y(r.rating);
+  out+='<polyline points="'+points.map(c).join(' ')+'" fill="none" stroke="'+color+'" stroke-linejoin="round" stroke-width="2.8"/>';
+  points.forEach(r=>{out+='<circle cx="'+x(r.iteration)+'" cy="'+y(r.rating)+'" fill="'+color+'" stroke="white" stroke-width="1.5" r="5"><title>'+n+' 人 · 第 '+r.iteration+' 次 · '+r.rating+'</title></circle>'});
+ }
+ $('chart').innerHTML=out;
+ txt('charttip','内部 Elo / 迭代次数 · 虚线为贪心基准');
+ txt('chartkey','最近评测及其续训历史  '+s.latest_ranked+' · '+its.length+' 个版本');
+}
+function leaderboard(){
+ const sorted=s.rows.filter(r=>r.players===mode),last=sorted.at(-1);
+ $('switch').innerHTML=modes.map((m,i)=>'<button class="'+(i+2==mode?'on':'')+'" data-mode="'+(i+2)+'">'+m+'</button>').join('');
+ txt('ranktitle',modes[mode-2]+' · 历史排行榜');
+ if(!last){txt('against','等待完整评测');return}
+ const stats=last.stats;
+ txt('rivalTip','第 '+last.iteration+' 次迭代 · 每种对手 '+stats.greedy.games+' 局 · 冠军份额');
+ $('against').innerHTML=Object.entries(rivals).map(([k,v])=>'<div class="rival"><span>'+v+'</span><div class="track"><b style="width:'+pct(stats[k].share)+';background:'+colors[mode-2]+'"></b><i style="left:'+pct(1/mode)+'"></i></div><strong>'+pct(stats[k].share)+'</strong></div>').join('');
+ txt('vsinfo','对贪心分座次 · '+stats.greedy.by_seat.map((v,i)=>(i+1)+'号 '+pct(v)).join(' / '));
+ sorted.sort((a,b)=>b.rating-a.rating);
+ txt('best','最高分权重  champions/'+s.seeds+'/'+mode+'p.pt');
+ txt('version','共 '+sorted.length+' 个版本 · 每个对手 '+s.seeds+' 组轮座 · 当前最高 '+sorted[0].rating);
+ $('tbody').innerHTML=sorted.map((r,i)=>'<tr><td>'+(i==0?'01 ★':String(i+1).padStart(2,'0'))+'</td><td class="mono" title="'+r.file+'">'+r.run.slice(4,15)+' · '+r.iteration+'</td><td>'+fmt(r.total)+'</td><td class="rate">'+r.rating+'</td><td>'+(r.stats.greedy.interval?.join(' – ')||'—')+'</td>'+['greedy','builder','defender'].map(k=>'<td>'+pct(r.stats[k].share)+'</td>').join('')+'</tr>').join('');
+}
+$('switch').onclick=e=>{if(e.target.dataset.mode){mode=Number(e.target.dataset.mode);leaderboard()}};
+function paint(){
+ const c=s.config,e=s.step,g=s.gpu,d=s.detail, it=e.iteration??c.start??0;
+ let name={training:'训练中',starting:'正在启动',evaluating:'评测中',rated:'已评测',paused:'已暂停',pausing:'正在保存',complete:'已完成',stopped:'已停止',idle:'就绪'}[s.status];
+ txt('status',name);$('status').className='tag '+(s.active?'busy':s.status=='complete'?'':'off');
+ txt('info',s.run?'任务 '+s.run+'  ·  迭代 '+it+' / '+(c.target??'…')+(s.status=='evaluating'?'  ·  '+d.players+' 人对'+rivals[d.opponent]:''):'双人、三人、四人共享训练');
+ $('pause').hidden=!s.active;$('pause').disabled=waiting||s.status=='pausing';
+ $('new').disabled=waiting||s.active;$('iterations').disabled=s.active;
+ $('resume').hidden=s.active||!s.can_resume||it>=c.target;
+ $('extend').hidden=s.active||!s.can_resume;plan();
+ if(s.error)txt('warning',s.error);
+ const t=e.total;
+ num('games',t?fmt(Object.values(t).reduce((a,b)=>a+b,0)):'—','局');bar('progress',100*(it-(c.start||0))/Math.max(1,c.target-c.start||1));
+ txt('split',t?modes.map((m,i)=>m+' '+fmt(t[i+2])).join(' · '):'等待本次训练数据');
+ const speed=s.trace;
+ num('speed',speed.at(-1)??'—','局 / 秒');
+ $('spark').innerHTML='<polyline stroke="#2159d9" fill="none" stroke-width="2" points="'+speed.map((v,i)=>240*i/Math.max(1,speed.length-1)+','+(21-18*v/Math.max(...speed))).join(' ')+'"/>';
+ txt('hardware',g?.name||'本地训练');num('util',g?g.util:'—','%');bar('ug',g?.util??0);txt('temp',g?'整卡温度 '+g.temp+' °C':'暂未取得显卡数据');
+ num('memory',g?(g.used/1024).toFixed(2):'—','GiB');bar('mg',g?100*g.used/g.capacity:0);txt('mtip',g?'整卡共 '+(g.capacity/1024).toFixed(2)+' GiB':'等待更新');
+ plots();leaderboard()
+}
+let busy=false;
+async function refresh(){
+ if(busy)return;busy=true;
+ try{const r=await fetch('/api/state');s=await r.json();paint();txt('link','本机已连接')}
+ catch(err){txt('link','连接中断');console.error(err)}
+ finally{busy=false}
+}
+async function task(action){
+ if(waiting)return;
+ if(action=='new'&&s.can_resume&&!confirm('将以随机初始权重建立独立训练任务，原任务文件会保留。是否继续？'))return;
+ waiting=true;txt('warning','');
+ try{const r=await fetch('/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action,iterations:Number($('iterations').value)})});if(!r.ok)txt('warning',(await r.json()).message||'请求未完成')}
+ catch(e){txt('warning','无法连接本地服务')}
+ finally{waiting=false;refresh()}
+}
+for(const a of ['pause','new','extend','resume'])$(a).onclick=()=>task(a);
+refresh();setInterval(refresh,1500)
+</script></body></html>

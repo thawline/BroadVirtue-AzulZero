@@ -1,0 +1,58 @@
+[
+  {
+    "opponent": "ppo",
+    "budget": 64,
+    "wins": 785,
+    "draws": 21,
+    "losses": 194,
+    "win_rate": 0.785,
+    "interval": [
+      0.759,
+      0.811
+    ],
+    "share": 0.7955,
+    "mean_margin": 11.502
+  },
+  {
+    "opponent": "az",
+    "budget": 64,
+    "wins": 709,
+    "draws": 7,
+    "losses": 284,
+    "win_rate": 0.709,
+    "interval": [
+      0.68,
+      0.738
+    ],
+    "share": 0.7125,
+    "mean_margin": 7.676
+  },
+  {
+    "opponent": "ppo",
+    "budget": 0,
+    "wins": 727,
+    "draws": 12,
+    "losses": 261,
+    "win_rate": 0.727,
+    "interval": [
+      0.698,
+      0.756
+    ],
+    "share": 0.733,
+    "mean_margin": 10.881
+  },
+  {
+    "opponent": "az",
+    "budget": 0,
+    "wins": 680,
+    "draws": 8,
+    "losses": 312,
+    "win_rate": 0.68,
+    "interval": [
+      0.649,
+      0.711
+    ],
+    "share": 0.684,
+    "mean_margin": 7.982
+  }
+]

@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AzulZero · V2 搜索训练</title><link rel="icon" href="data:,">
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#162840;font:14px/1.6 "Segoe UI","Microsoft YaHei UI",sans-serif;font-variant-numeric:tabular-nums}
+header{background:#112844;color:#fff}main,header>div{width:min(1280px,94%);margin:auto}
+header>div,.row,.controls,.title{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header>div{min-height:66px}.brand{display:flex;align-items:center;gap:12px;font-size:21px;letter-spacing:-.5px}
+.tile{display:grid;grid-template-columns:1fr 1fr;gap:3px;transform:rotate(45deg);width:24px;height:24px;margin:0 5px}.tile i{background:#89afff;border-radius:3px 7px}.tile i:nth-child(2){background:#fdb957}.tile i:nth-child(3){background:#57d9bf}.tile i:nth-child(4){background:white}
+header span{color:#b4cbe6;font-size:13px}.title{margin:25px 0 18px}h1,h2,h3,p{margin:0}h1{font-size:25px}h2{font-size:17px}h3{font-size:14px;color:#526681;font-weight:500}
+p,small,footer{font-size:12px;color:#62738c}p{margin-top:4px}button,input{font:inherit;border-radius:8px;padding:8px 13px;cursor:pointer;border:1px solid #ced8e6;background:white;color:#20334e}button:hover{border-color:#245ae1}input{width:74px;padding:8px;cursor:text}button.primary{background:#2158dc;color:white;border-color:transparent}button:disabled{opacity:.5;cursor:default}#state{font-size:13px;background:#dce8ff;color:#144aab;border-radius:20px;padding:5px 12px;vertical-align:middle;margin-left:9px}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:15px}.two{grid-template-columns:1.2fr 1fr}
+article{background:white;border:1px solid #dfe6ee;padding:18px 21px;border-radius:14px;min-width:0}
+.num{font-size:30px;font-weight:650;letter-spacing:-.8px}.progress{height:6px;background:#e7edf6;border-radius:8px;overflow:hidden;margin:10px 0}#bar{background:#2b65df;display:block;height:100%;transition:width .4s}
+#gpu{color:#86e5cd}#err{color:#a9331f;white-space:pre-wrap;overflow-wrap:anywhere}
+#flow{margin-bottom:15px}#chart{width:100%;display:block;fill:#5b708c;font:12px "Segoe UI",sans-serif}
+.legend{display:flex;gap:13px;font-size:12px}.grey{color:#71839d}.blue{color:#2158dc}.meter{display:grid;grid-template-columns:38px 1fr 64px;align-items:center;gap:15px;margin:17px 0}.meter b{text-align:right}.rail{background:#eef2f8;height:12px;position:relative;border-radius:9px;overflow:hidden}.rail i{position:absolute;height:100%;width:2px;background:#203148;opacity:.55}.rail span{display:block;height:100%;border-radius:6px}.stamp{display:inline-block;font-size:12px;font-weight:600;padding:3px 10px;background:#e0f4ee;color:#007457;border-radius:5px}
+.scroll{max-height:325px;overflow:auto;margin-top:14px}
+table{border-collapse:collapse;width:100%;text-align:right;font-size:13px;white-space:nowrap}th,td{padding:10px 14px;border-bottom:1px solid #edf1f5}th{background:#f3f7fb;font-weight:500;color:#5a6e89;position:sticky;top:0}td:first-child,th:first-child{text-align:left}
+footer{padding:15px 0 25px}summary{cursor:pointer}code{font:12px Consolas,monospace;overflow-wrap:anywhere}
+@media(max-width:980px){.grid{grid-template-columns:1fr 1fr}.two{grid-template-columns:1fr}.controls{gap:7px}article{padding:15px}.num{font-size:23px}header>div{padding:9px 0;gap:4px}button{padding:7px 10px}}
+</style></head><body>
+<header><div><b class="brand"><i class="tile"><i></i><i></i><i></i><i></i></i>AzulZero <span id="edition">V2.0　/　AlphaZero 式训练</span></b><span id="gpu">正在连接本机</span></div></header>
+<main><div class="title"><div><h1>搜索自我对弈<span id="state">读取中</span></h1><p id="run"></p></div>
+<div class="controls"><label>迭代数 <input id="num" type="number" min="1" max="5000" value="5"></label><button id="new" disabled>新建训练</button><button id="extend" class="primary" hidden>追加训练</button><button id="resume" class="primary" hidden>继续原计划</button><button id="pause" hidden>保存并暂停</button></div></div>
+<div id="err"></div>
+<article id="flow"><div class="row"><b id="stage">准备训练</b><span id="it"></span></div><div class="progress"><i id="bar"></i></div><p id="recipe"></p>
+<div id="timer" hidden style="margin-top:10px;padding:9px 12px;border-radius:8px;background:#fff4d7;color:#70470e;font-weight:600"></div></article>
+<div class="grid">
+<article><h3>自我对弈 · 训练局</h3><div class="num" id="games">—</div><p id="valid"></p></article>
+<article><h3>经验回放 · 局面</h3><div class="num" id="replay">—</div><p id="sizes"></p></article>
+<article><h3>生成数据 · 搜索模拟</h3><div class="num" id="sims">—</div><p id="rate"></p></article>
+<article><h3>当前守擂模型</h3><div class="num" id="best">—</div><p id="besttip"></p></article></div>
+<article id="tactics" hidden style="margin-bottom:15px"><div class="row"><h2>V2.1 训练进度</h2><span class="stamp" id="archive"></span></div>
+<p id="saved"></p><p id="plays"></p><p id="stock"></p></article>
+<div class="grid two">
+<article><div class="row"><h2>策略与搜索结果的差距</h2><div class="legend"><span class="grey">● 更新前</span><span class="blue">● 更新后</span></div></div>
+<p>验证局上的平均 KL 散度，越低越好。横轴为迭代次数。</p><svg id="chart" viewBox="0 0 540 182" role="img" aria-label="训练前后的策略差距"></svg>
+<p>每轮使用新的整局验证数据，重点比较同一轮的前后变化。</p></article>
+<article><div class="row"><h2>最近一次内部晋级赛</h2><span class="stamp" id="verdict"></span></div>
+<p id="match"></p><div id="meters"></div><p id="gain"></p><p>色条为候选模型的冠军份额，竖线为均势基准。每桌只有一个候选，其余座位使用守擂模型。</p></article></div>
+<article id="checks" style="margin-bottom:15px" hidden>
+<div class="row"><h2>独立复测</h2><small>对手为本次训练的起始模型 · 复测不改变晋级结果</small></div>
+<div class="scroll"><table><thead><tr><th>参测权重</th><th>种子</th><th>每步模拟</th><th>局数</th><th>双人</th><th>三人</th><th>四人</th><th>综合增益</th><th>95% 估计区间</th></tr></thead><tbody id="probes"></tbody></table></div>
+<p>双人、三人、四人的均势冠军份额分别为 50%、33.3%、25%。区间跨过 0 时，尚无法确定综合优势。相同种子行共用发砖序列。</p>
+</article>
+<article><div class="row"><h2>训练记录</h2><small id="history"></small></div>
+<div class="scroll"><table><thead><tr><th>迭代</th><th>策略 KL 前 → 后</th><th>首选一致率</th><th>价值交叉熵</th><th>双人</th><th>三人</th><th>四人</th><th>评测结果</th></tr></thead><tbody id="rows"></tbody></table></div>
+<p id="path"></p></article>
+<footer><details><summary>如何使用与解读</summary>
+<span id="intro">新建训练从公开的 5 万局权重起步。</span>追加训练沿用最近断点的学生模型、优化器和经验池，另存到新目录。暂停在本次迭代及其评测结束后生效。关闭网页不会停止训练。<br>
+策略 KL 和首选一致率均在留出的无噪声搜索局面上计算。首选一致率把并列访问数第一计为一致。综合增益将同水平冠军份额记为 0，全胜记为 1，各人数等权。至少 16 组轮座、综合增益区间下界高于 0、各模式归一化增益均不低于 −0.05 时才换守擂模型。</details></footer>
+</main>
+<script>
+const $=i=>document.getElementById(i),txt=(i,v)=>$(i).textContent=v,pct=v=>(100*v).toFixed(1)+'%',fmt=v=>Number(v||0).toLocaleString('zh-CN'),model=i=>i?'第 '+i+' 轮':'初始权重';
+const states={start:'初始化',selfplay:'自我对弈',search:'自我对弈',learning:'更新模型',arena:'轮座对战',iteration:'已存盘',complete:'已完成',idle:'就绪',stopped:'已停止',paused:'已暂停',pausing:'等待暂停'};
+function plot(rows){
+ if(!rows.length)return;
+ const rr=rows.slice(-40),ys=rr.flatMap(r=>[r.before.policy_kl,r.after.policy_kl]),lo=Math.max(0,Math.min(...ys)-.005),hi=Math.max(...ys)+.005;
+ const x=i=>rr.length==1?284:60+i*455/(rr.length-1),y=v=>150-133*(v-lo)/(hi-lo);
+ let svg='';
+ for(let i=0;i<=4;i++){const h=150-i*133/4;svg+='<path d="M50 '+h+'H528" stroke="#e4ebf2"/><text x="2" y="'+(h+4)+'">'+(lo+(hi-lo)*i/4).toFixed(3)+'</text>'}
+ for(const [key,c] of [['before','#879ab5'],['after','#2158dc']]){
+ const pts=rr.map((r,i)=>x(i)+','+y(r[key].policy_kl)).join(' ');
+ svg+='<polyline fill="none" stroke="'+c+'" stroke-width="2.4" points="'+pts+'"/>';
+ rr.forEach((r,i)=>{svg+='<circle cx="'+x(i)+'" cy="'+y(r[key].policy_kl)+'" r="4.2" fill="'+c+'" stroke="white"><title>'+r.i+' · '+r[key].policy_kl.toFixed(4)+'</title></circle>';if(key=='after'&&i%Math.ceil(rr.length/10)==0)svg+='<text x="'+x(i)+'" y="173" text-anchor="middle">'+r.i+'</text>'})}
+ $('chart').innerHTML=svg;
+}
+let busy=false,old='';
+function paint(s){
+ const h=s.config,c=h.settings,t=s.step,e=s.detail,g=s.gpu,total=t.total||h.totals||{},i=t.iteration||h.start||0;
+ txt('gpu',g?g.name+'  ·  '+g.util+'%  /  '+(g.used/1024).toFixed(1)+' GiB  /  '+g.temp+' °C':'本地运行');
+ txt('state',states[s.status]||'启动中');txt('run',s.run?'任务 '+s.run:'创建 V2 训练任务');
+ $('new').disabled=s.active||busy;$('num').disabled=s.active;$('extend').hidden=s.active||!s.can_resume;
+ $('pause').hidden=!s.active;$('pause').disabled=s.status=='pausing';$('resume').hidden=s.active||!s.can_resume||i>=h.target;
+ if(s.error)txt('err',s.error);
+ let stage='已完成 '+i+' 次迭代';
+ if(e.phase=='search')stage='第 '+e.iteration+' 轮 · 已结束 '+e.finished+' / '+e.tables+' 局 · 当前 '+fmt(e.stats.simulations)+' 次模拟';
+ else if(e.phase=='arena')stage='第 '+e.iteration+' 轮 · '+e.players+' 人对战 · 挑战'+model(e.against);
+ else if(s.active)stage='正在准备数据或更新权重';
+ if(s.status=='pausing')stage='本轮结束后暂停，保留模型与回放池';
+ txt('stage',stage);txt('it',h.target?'目标 '+h.target+' 轮':'本地训练');
+ $('bar').style.width=(h.target?100*i/h.target:0)+'%';
+ txt('recipe',c?c.players.join(' / ')+' 人 · 常规 '+c.sims+' 次 · 每 '+c.full_every+' 步抽 1 步做 '+c.heavy+' 次 · 根噪声 '+pct(c.noise)+' · 每 '+c.eval_every+' 轮及结束时评测':'新任务默认 128 / 512 次模拟');
+ if(s.v21){
+   document.title='AzulZero · V2.1 训练';
+   txt('edition','V2.1　/　历史对抗与深度搜索');
+   txt('intro','新建训练从公开的 5 万局权重起步，重新计数。继续原计划会从断点补完剩余局数。');
+   $('tactics').hidden=!c;
+   const alarm=h.stop_at?new Date(h.stop_at*1000).toLocaleString('zh-CN',{timeZone:'Asia/Shanghai',hour12:false}):'';
+   $('timer').hidden=!(s.active&&alarm||s.status=='paused');
+   txt('timer',s.status=='paused'?'已保存并暂停 · 点击「继续原计划」恢复训练':'北京时间 '+alarm+' 自动暂停 · 等待本轮存盘后再关闭电脑');
+   if(c){
+     txt('it',fmt(total.games)+' / '+fmt(h.target_games)+' 局');
+     $('bar').style.width=(100*total.games/h.target_games)+'%';
+     const hist=e.opponent||t.stats?.opponent;
+     txt('archive',hist?'历史对手 · 第 '+hist+' 轮':'准备历史对手');
+     txt('saved','已存至第 '+i+' 轮 · 剩余 '+fmt(h.target_games-total.games)+' 局'+(s.mean_seconds?' · 最近每轮约 '+Math.round(s.mean_seconds)+' 秒':''));
+     txt('plays','混合对局 '+fmt(total.mixed)+' 局 · 防守搜索 '+fmt(c.block_sims)+' 次 × '+fmt(total.block)+' 手 · 终局搜索 '+fmt(c.end_sims)+' 次 × '+fmt(total.end)+' 手');
+     txt('stock','V2.1 训练和验证中已补袋 '+fmt(total.refills)+' 次 · 搜索树模拟发砖 '+fmt(total.draws)+' 次 · 上轮最大深度 '+fmt(t.stats?.max_depth)+' 手');
+     if(!s.active&&i<h.target&&s.can_resume)$('extend').hidden=true;
+   }
+ }
+ txt('games',fmt(total.games));txt('valid','另留出 '+fmt(total.validation_games)+' 局验证');
+ txt('replay',fmt(Object.values(t.replay||{}).reduce((a,b)=>a+b,0)));txt('sizes',Object.entries(t.replay||{}).map(([k,v])=>k+' 人 '+fmt(v)).join(' · '));
+ txt('sims',fmt(total.simulations));txt('rate',t.stats?'上轮 '+fmt(Math.round(t.stats.simulations/t.selfplay_s))+' 次 / 秒':'等待首轮数据');
+ txt('best',model(t.best_at??h.best_at));txt('besttip','已更新 '+fmt(total.updates)+' 步 · 评测 '+fmt(total.arena_games)+' 局');
+ const key=s.run+'-'+i+JSON.stringify(s.probes);
+ if(key==old)return;old=key;
+ $('checks').hidden=!s.probes.length;
+ $('probes').replaceChildren();
+ for(const d of s.probes){
+   const tr=$('probes').insertRow();
+   const label=(d.run==s.run?'':d.run+' / ')+d.file;
+   for(const value of [label,d.seed,d.budget,d.games,...[2,3,4].map(n=>pct(d.share[n])),d.gain.toFixed(4),d.interval.map(v=>v.toFixed(4)).join(' 至 ')]){
+     tr.insertCell().textContent=value;
+   }
+ }
+ const rows=s.history,m=rows.filter(r=>r.match).at(-1)?.match;
+ $('chart').innerHTML='';plot(rows);
+ txt('verdict',m?(m.promoted?'候选晋级':'保留守擂'):'待评测');
+ txt('match',m?'第 '+m.iteration+' 轮 对 '+model(m.against)+' · 各方每步 '+c.eval_sims+' 次 · '+c.groups+' 组轮座':'完成评测后显示成绩');
+ $('meters').innerHTML=Object.entries(m?.shares||{}).map(([n,v])=>'<div class="meter">'+n+' 人<div class="rail"><i style="left:'+pct(1/n)+'"></i><span style="background:'+['#225bd8','#008879','#c97b1a'][n-2]+';width:'+pct(v)+'"></span></div><b>'+pct(v)+'</b></div>').join('');
+ txt('gain',m?'归一化综合增益 '+m.gain.toFixed(3)+' · 95% 估计区间 '+m.interval.map(v=>v.toFixed(3)).join(' 至 '):'');
+ txt('history','最近 '+rows.length+' 次 · 对战列为冠军份额');
+ $('rows').innerHTML=rows.slice().reverse().map(r=>'<tr><td>'+r.i+'</td><td>'+r.before.policy_kl.toFixed(4)+' → '+r.after.policy_kl.toFixed(4)+'</td><td>'+pct(r.after.agreement)+'</td><td>'+r.after.value_ce.toFixed(4)+'</td>'+[2,3,4].map(n=>'<td>'+(r.match?.shares[n]!=null?pct(r.match.shares[n]):'—')+'</td>').join('')+'<td>'+(r.match?(r.match.promoted?'晋级':'保留守擂'):'—')+'</td></tr>').join('');
+ txt('path',s.run?(s.v21?'az21_runs/':'az_runs/')+s.run+'　·　weights.pt 最新学生　/　champion.pt 守擂模型　/　last.pt 训练断点':'');
+}
+async function refresh(){try{const r=await fetch('/api/state');paint(await r.json())}catch(err){txt('state','连接中断');console.error(err)}}
+for(const a of ['new','extend','pause','resume'])$(a).onclick=async()=>{
+ if(busy)return;
+ busy=true;txt('err','');
+ try{let r=await fetch('/api/task',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:a,iterations:Number($('num').value)})});if(!r.ok)txt('err',(await r.json()).message)}catch(e){txt('err','连接失败')}finally{busy=false;refresh()}
+};
+refresh();setInterval(refresh,1800)
+</script></body></html>
