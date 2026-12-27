@@ -7,14 +7,15 @@
 | 版本 | 对手 | 样本 | 胜 / 平 / 负 | 纯胜率 |
 |---|---|---|---:|---:|
 | [v4.2-w010](editions/versions/v4.2-w010) · 首次千局验证 | Gen 2300 · 2,048 | [验证](editions/versions/v4.2-w010/validation.csv) | 493 / 35 / 472 | **49.30%** |
+| [v4.2-w016](editions/versions/v4.2-w016) · 分支估值 | Gen 2300 · 2,048 | [验证](editions/versions/v4.2-w016/validation.csv) | 565 / 18 / 417 | **56.50%** |
 
 纯胜率按胜场除以全部对局数计算。每个开局交换先后手。表中次数是对手的搜索设置，不同开局和对手的胜率不能直接比较。
 
-第 10 轮学生对第 2300 代的首个千局验证。纯胜率 49.30%，平局折半得分率 51.05%。
+第 16 轮加入分支估值。双方每次普通决策各新增 2,048 次模拟，换用新的开局。
 
 ```bash
 python -m pip install -r requirements.txt
-python editions/play.py v4.2-w010
+python editions/play.py v4.2-w016
 python editions/check.py
 ```
 
