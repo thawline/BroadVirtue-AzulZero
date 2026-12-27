@@ -8,14 +8,16 @@ Two-player Azul agents with frozen weights, offline search and paired match reco
 |---|---|---|---:|---:|
 | [v4.2-w010](editions/versions/v4.2-w010) · First paired benchmark | Gen 2300 · 2,048 | [validation](editions/versions/v4.2-w010/validation.csv) | 493 / 35 / 472 | **49.30%** |
 | [v4.2-w016](editions/versions/v4.2-w016) · Branch evaluation | Gen 2300 · 2,048 | [validation](editions/versions/v4.2-w016/validation.csv) | 565 / 18 / 417 | **56.50%** |
+| [v4.2-c321](editions/versions/v4.2-c321) · Refill search | Gen 2300 · 2,048 | [validation](editions/versions/v4.2-c321/validation.csv) | 600 / 23 / 377 | **60.00%** |
+| [v4.2-c321](editions/versions/v4.2-c321) · Refill search | Gen 2300 · 2,048 | [replication](editions/versions/v4.2-c321/replication.csv) | 607 / 17 / 376 | **60.70%** |
 
 Wins are divided by all games. Each opening is played with both seat assignments. The budgets above are the opponent settings. Screens, validations and replications are kept separate.
 
-Wave 16 adds a learned branch evaluation. The two agents use the same 2,048 new simulations per ordinary choice. The opening set differs from wave 10.
+Experiment 321 uses the wave 74 student, end-of-round features, corrected refill values and a fixed 0.8 widening multiplier. Two fresh blocks of 1,000 games are reported separately.
 
 ```bash
 python -m pip install -r requirements.txt
-python editions/play.py v4.2-w016
+python editions/play.py v4.2-c321
 python editions/check.py
 ```
 

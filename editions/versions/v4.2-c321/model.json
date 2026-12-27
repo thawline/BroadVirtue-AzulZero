@@ -1,0 +1,46 @@
+{
+  "edition": "v4.2-c321",
+  "net": 74,
+  "engine": "widen319",
+  "graph_sha256": "d6081bfab8abf6f92451d8ee2898b9a0bb7ca53ce4839b49bdaad628322a168a",
+  "simulations": 2048,
+  "solver_depth": 6,
+  "opponent": "grzhx generation 2300",
+  "opponent_visits": 2048,
+  "training_checkpoint_sha256": "99f5f083e65861ebf7a37ee8137eed3470e014c178634cc60f5fc030b5885743",
+  "opponent_sha256": "564b4034879d9d62d159ee8acb2097095fdc3e7fde7941577b776a20e914fc2e",
+  "gain": 0.85,
+  "width": 0.8,
+  "evaluations": {
+    "validation": {
+      "wdl": [
+        600,
+        23,
+        377
+      ],
+      "strict": 0.6,
+      "points": 0.6115,
+      "wins_by_seat": [
+        343,
+        257
+      ],
+      "first": 2003500000,
+      "last": 2003500499
+    },
+    "replication": {
+      "wdl": [
+        607,
+        17,
+        376
+      ],
+      "strict": 0.607,
+      "points": 0.6155,
+      "wins_by_seat": [
+        362,
+        245
+      ],
+      "first": 2003600000,
+      "last": 2003600499
+    }
+  }
+}

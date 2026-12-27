@@ -8,14 +8,16 @@
 |---|---|---|---:|---:|
 | [v4.2-w010](editions/versions/v4.2-w010) · 首次千局验证 | Gen 2300 · 2,048 | [验证](editions/versions/v4.2-w010/validation.csv) | 493 / 35 / 472 | **49.30%** |
 | [v4.2-w016](editions/versions/v4.2-w016) · 分支估值 | Gen 2300 · 2,048 | [验证](editions/versions/v4.2-w016/validation.csv) | 565 / 18 / 417 | **56.50%** |
+| [v4.2-c321](editions/versions/v4.2-c321) · 补砖搜索 | Gen 2300 · 2,048 | [验证](editions/versions/v4.2-c321/validation.csv) | 600 / 23 / 377 | **60.00%** |
+| [v4.2-c321](editions/versions/v4.2-c321) · 补砖搜索 | Gen 2300 · 2,048 | [复测](editions/versions/v4.2-c321/replication.csv) | 607 / 17 / 376 | **60.70%** |
 
 纯胜率按胜场除以全部对局数计算。每个开局交换先后手。表中次数是对手的搜索设置，不同开局和对手的胜率不能直接比较。
 
-第 16 轮加入分支估值。双方每次普通决策各新增 2,048 次模拟，换用新的开局。
+第 74 轮学生配合第 321 项搜索。补砖分支扩展系数为 0.8，两批独立千局分别记录。
 
 ```bash
 python -m pip install -r requirements.txt
-python editions/play.py v4.2-w016
+python editions/play.py v4.2-c321
 python editions/check.py
 ```
 

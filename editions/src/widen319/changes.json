@@ -1,0 +1,42 @@
+[
+ [
+  0,
+  0,
+  "#include <algorithm>\n#include <memory>\n"
+ ],
+ [
+  92,
+  92,
+  "// Included inside namespace azul. Eight color features, all 70 complete\n// factory compositions, then the three scarcity cutoffs for ten color pairs.\nnamespace effect297 {\nusing Shops = std::array<Counts,6>;\ninline int count(const Counts& b) {\n    int n=0;\n    for(auto x:b)n+=x;\n    return n;\n}\nstruct Constants {\n    double bin[101][21]{};\n    double tail[101][41][3]{};\n    double color[101][21][8]{};\n    int lookup[3125]{};\n    int factory[70][5]{};\n    Constants() {\n        for(int n=0;n<=100;++n){\n            bin[n][0]=1.;\n            for(int k=1;k<=std::min(20,n);++k)bin[n][k]=bin[n][k-1]*(n-k+1)/k;\n        }\n        for(int n=20;n<=100;++n){\n            for(int c=0;c<=std::min(n,40);++c){\n                for(int k=0;k<=10;++k)for(int b=0;b<3;++b)if(k<=4+3*b)\n                    tail[n][c][b]+=bin[c][k]*bin[n-c][20-k]/bin[n][20];\n                if(c<=20)for(int k=0;k<4;++k) {\n                    color[n][c][k]=5.*bin[c][k+1]*bin[n-c][3-k]/bin[n][4];\n                    color[n][c][k+4]=bin[c][k]*bin[n-c][20-k]/bin[n][20];\n                }\n            }\n        }\n        std::fill_n(lookup,3125,-1);\n        int k=0;\n        for(int a=0;a<=4;++a)for(int b=0;b<=4-a;++b)\n        for(int c=0;c<=4-a-b;++c)for(int d=0;d<=4-a-b-c;++d){\n            int e=4-a-b-c-d;\n            int values[]={a,b,c,d,e};\n            std::copy_n(values,5,factory[k]);\n            lookup[a+5*b+25*c+125*d+625*e]=k++;\n        }\n        if(k!=70)throw std::logic_error(\"wrong number of factory profiles\");\n    }\n};\ninline const Constants& table(){static const Constants t;return t;}\nstruct Coefficients {\n    std::array<float,140> w{};\n    double expected=0.;\n    Coefficients(const Counts& pool,const float* v) {\n        const auto& t=table();\n        int n=count(pool);\n        if(n<20 || n>100)throw std::logic_error(\"bad reservoir size\");\n        for(int i=0;i<140;++i) {\n            if(!std::isfinite(v[i]) || std::abs(v[i])>.10001)throw std::logic_error(\"coefficient range\");\n            w[i]=v[i];\n        }\n        for(int c=0;c<5;++c) {\n            if(pool[c]>20)throw std::logic_error(\"bad color count\");\n            for(int k=0;k<8;++k)expected+=t.color[n][pool[c]][k]*w[8*c+k];\n        }\n        for(int i=0;i<70;++i) {\n            double ways=1.;\n            for(int c=0;c<5;++c)ways*=t.bin[pool[c]][t.factory[i][c]];\n            expected+=5.*w[40+i]*ways/t.bin[n][4];\n        }\n        int pos=110;\n        for(int a=0;a<5;++a)for(int b=a+1;b<5;++b)for(int k=0;k<3;++k)\n            expected+=w[pos++]*t.tail[n][pool[a]+pool[b]][k];\n    }\n    double effect(const Shops& fresh) const {\n        int totals[5]{};\n        double value=0.;\n        for(int j=0;j<5;++j){\n            int id=0;\n            for(int c=4;c>=0;--c) {\n                const int n=fresh[j][c];\n                if(n>4)throw std::logic_error(\"invalid shop\");\n                id=5*id+n;\n                if(n)value+=w[c*8+n-1];\n                totals[c]+=n;\n            }\n            int q=table().lookup[id];\n            if(q<0)throw std::logic_error(\"partial shop\");\n            value+=w[40+q];\n        }\n        int pos=110;\n        for(int c=0;c<5;++c){\n            if(totals[c]<4)value+=w[8*c+4+totals[c]];\n            for(int d=c+1;d<5;++d)for(int k=0;k<3;++k) {\n                if(totals[c]+totals[d]<=4+3*k)value+=w[pos];\n                ++pos;\n            }\n        }\n        return value-expected;\n    }\n};\n}\n\n"
+ ],
+ [
+  93,
+  93,
+  "    std::shared_ptr<const effect297::Coefficients> cv297;\n    double sum297=0.;\n    float width319=1.f;\n"
+ ],
+ [
+  115,
+  115,
+  "    bool mode319=false;\n    std::uint64_t pools319=0, wider319=0, narrower319=0, plus319=0, minus319=0;\n    float gain297=0.f;\n    std::uint64_t draw297=0,calls297=0,clips297=0;\n    bool refresh223=false;\n    std::uint64_t seen218=0, repeated218=0, revised218=0;\n"
+ ],
+ [
+  254,
+  254,
+  "            if(gain297>0.f) {\n                if(logits[179]!=296.f)throw std::logic_error(\"missing policy carrier\");\n                const auto& pool=n.state.bag_size?n.state.bag:n.state.discard;\n                if(effect297::count(pool)>=20){\n                    n.cv297=std::make_shared<const effect297::Coefficients>(pool,logits);\n                    if(mode319) {\n                        if(!std::isfinite(logits[178]) || logits[178]<.59999f || logits[178]>1.45001f)\n                            throw std::logic_error(\"width prediction is not bounded\");\n                        n.width319=logits[178];\n                    }\n                }\n            }\n"
+ ],
+ [
+  391,
+  392,
+  "        unsigned target=unsigned(std::min(double(config.chance_cap),std::max(double(config.chance_initial),std::ceil(growth))));\n        if(mode319 && n.cv297) {\n            ++pools319;\n            unsigned proposed=unsigned(std::min(double(config.chance_cap),std::max(double(config.chance_initial),std::ceil(growth*double(n.width319)))));\n            if(proposed>target)++wider319;\n            if(proposed<target)++narrower319;\n            if(n.samples<proposed && n.samples>=target)++plus319;\n            if(n.samples<target && n.samples>=proposed)++minus319;\n            target=proposed;\n        }\n"
+ ],
+ [
+  397,
+  397,
+  "            auto& pre=nodes[index];\n            if(pre.cv297) {\n                if(pre.state.current!=next.current)throw std::logic_error(\"wrong next starter\");\n                pre.sum297+=pre.cv297->effect(next.sources);\n                ++draw297;\n            }\n"
+ ],
+ [
+  433,
+  434,
+  "                const float previous218=n.sum0;\n                if(n.cv297) {\n                    ++calls297;\n                    const double signed_gain=n.state.current?-double(gain297):double(gain297);\n                    const double adjusted=(weighted-signed_gain*n.sum297)/(n.samples+prior);\n                    if(!std::isfinite(adjusted))throw std::logic_error(\"invalid adjusted sample\");\n                    if(adjusted>1. || adjusted< -1.)++clips297;\n                    value0=float(std::clamp(adjusted,-1.,1.));\n                } else value0=float(weighted/(n.samples+prior));\n                n.sum0=value0*float(n.visits);\n                ++seen218;\n                if(n.visits>1)++repeated218;\n                // Direct chance edges already consult the latest child mean.\n                // Replace earlier contributions to all ancestors, including through\n                // successive draft decisions, until another chance pool recomputes.\n                if(refresh223) {\n                    const float increment=n.sum0-previous218;\n                    if(n.visits>1 && std::abs(increment-value0)>1.e-6f)++revised218;\n                    value0=increment;\n                }\n"
+ ]
+]
