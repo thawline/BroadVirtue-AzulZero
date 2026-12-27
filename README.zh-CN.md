@@ -12,14 +12,15 @@
 | [v4.2-c321](editions/versions/v4.2-c321) · 补砖搜索 | Gen 2300 · 2,048 | [复测](editions/versions/v4.2-c321/replication.csv) | 607 / 17 / 376 | **60.70%** |
 | [v4.6-r005](editions/versions/v4.6-r005) · 混合估值 | Master · 10,000 | [初筛](editions/versions/v4.6-r005/screen.csv) | 68 / 4 / 56 | **53.12%** |
 | [v4.7-s000](editions/versions/v4.7-s000) · 全树 PUCT | Master · 10,000 | [验证](editions/versions/v4.7-s000/validation.csv) | 286 / 22 / 204 | **55.86%** |
+| [v4.7-s1002](editions/versions/v4.7-s1002) · 连续搜索 | Master · 10,000 | [验证](editions/versions/v4.7-s1002/validation.csv) | 320 / 17 / 175 | **62.50%** |
 
 纯胜率按胜场除以全部对局数计算。每个开局交换先后手。表中次数是对手的搜索设置，不同开局和对手的胜率不能直接比较。
 
-沿用第 5 轮权重，改为全树 PUCT。单树达到一万次后，可以继续合并新树结果。
+沿用第 5 轮权重，在同一棵树上持续追加搜索，跨步保留可复用子树。独立复测不含初筛。配对重采样的 95% 区间为 58.40% 至 66.60%，仍包含低于 60% 的值。
 
 ```bash
 python -m pip install -r requirements.txt
-python editions/play.py v4.7-s000
+python editions/play.py v4.7-s1002
 python editions/check.py
 ```
 

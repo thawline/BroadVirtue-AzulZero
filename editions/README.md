@@ -8,7 +8,7 @@ The source archive includes the student weights. Download a tagged ZIP or check 
 
 ```bash
 python -m pip install -r requirements.txt
-python editions/play.py v4.7-s000
+python editions/play.py v4.7-s1002
 python editions/check.py
 ```
 
@@ -27,7 +27,7 @@ git -C .deps/azul-alpha-zero checkout --detach ad1985c532d67312d6cadf3cf1640b65f
 python build_native.py
 python build_native.py --endgame
 python editions/build.py
-python editions/play.py v4.7-s000 --search --seed 1960000512
+python editions/play.py v4.7-s1002 --search --seed 1961026560
 ```
 
 The example searches a single board, one leaf at a time. On CPU a long decision may take minutes. Use `--moves` followed by integer public action IDs to replay a prefix after the seed. This reconstructs the board from scratch. A fresh invocation does not inherit the search history of an earlier invocation. To retain compatible trees in a session, keep one Search instance per player, call observe before every move, choose only on the player's turn, then apply the actual move to the referee and commit it to both instances. When using an earlier installed extension, ensure the project root and editions directory have no stale binaries.

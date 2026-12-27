@@ -218,6 +218,10 @@ class Agent:
         if module!='fast443':
             self.tb.puct47(conf['variant'],conf['cpuct'],conf['fpu'])
             self.version=4700000
+        if module=='reuse47':
+            self.version=4770000
+            self.tb.retain47(conf['retain'])
+            self.stages=self.continuous
     def close(self):
         self.pool.shutdown(wait=True)
     def quickprior(self,x,moves):
@@ -352,3 +356,123 @@ class Agent:
             else:goal=512 if target==128 else min(10000,2*target)
         assert all(z['a'] in m and (z['sims'] or z['proof'] or len(m)==1) for z,m in zip(out,legal))
         yield [],finished
+
+    @torch.inference_mode()
+    def continuous(self,ids,x,seats,keys,legal):
+        n=len(ids)
+        assert n==len(set(ids))==len(x)==len(seats)==len(keys)==len(legal)>0
+        seats=np.asarray(seats,dtype='i8')
+        start=now() # telemetry only
+        out=[dict(kind='forced',a=int(m[0]),reason='forced',sims=0,proof=0,nodes=0,nn_nodes=0,trace=[],ns=0) for m in legal]
+        adjust=np.zeros((n,180),'f')
+        def scout(i):
+            m=inv[legal[i]]
+            prior=self.quickprior(x[i],m)
+            a=int(prior.argmax())
+            risk=float(np.clip(1.+np.partition(prior[m],-2)[-2]/4.,0.,1.))
+            z=out[i]
+            if x[i,170]>=.49:
+                move,nodes,lo,hi,status=free45.prove(x[i],a,int(self.probe*(.25+.75*risk)))
+                z['nodes']=int(nodes)
+                if status:
+                    z.update(a=int(MAP[move]),kind='proof',proof=int(status),prior=int(MAP[a]),lo=int(lo),hi=int(hi),
+                             reason='proof',ns=now()-start)
+                    return
+            b,d,count,work,leaves,hits,complete,value=self.nnue.scout(x[i],prior,risk,.10,True)
+            assert d and np.isfinite(value[m]).all()
+            v=value[m]
+            adjust[i,m]=np.clip((v-v.max())*(2.15 if complete else 1.35),-1.55,0.)
+            z.update(depth=d,nn_nodes=count,nn_work=work,settled=bool(complete),quick=int(MAP[a]),scout=int(MAP[b]))
+        active=[i for i,m in enumerate(legal) if len(m)>1]
+        list(self.pool.map(scout,active))
+        live=np.array([i for i in active if not out[i]['proof']],dtype='i8')
+        finished={ids[i]:out[i] for i in range(n) if out[i]['proof'] or len(legal[i])==1}
+        if not len(live):
+            yield [],finished
+            return
+        for j in range(0,len(live),32):
+            part=live[j:j+32]
+            pack=self.g.begin(x[part],seats[part])
+            selected,score,idx,_,_=self.g.finish(x[part],pack)
+            for k,i in enumerate(part):
+                valid=pack[k,:,1]>.5
+                v=score[k,valid]-pack[k,valid,2]
+                adjust[i,idx[k,valid]]+=np.clip(.8*(v-v.mean()),-1.5,1.5)
+                out[i]['reply']=int(MAP[selected[k]])
+        tb=self.tb
+        pub=self.g.public(x[live],seats[live])
+        buf=np.empty((len(live),172),'f')
+        prev=None
+        goal=128
+        while len(live):
+            if prev is None:
+                tb.activate([2 if f else 1 for f in flags(x[live])])
+                tb.start([ids[i] for i in live],[keys[i] for i in live],goal,0.,self.version)
+                for i,prior_count in zip(live,tb.inherited47()):out[i]["inherited"]=int(prior_count)
+                tb.inject(adjust[live]*self.bias)
+            else:
+                tb.advance43([ids[i] for i in live],goal-target)
+            target=goal
+            current_ids=[ids[i] for i in live]
+            yield current_ids,finished
+            finished={}
+            tb.focus(current_ids)
+            moves,pi,u,num,_=tb.snapshot43()
+            moves=np.asarray(moves,dtype='i8')
+            assert np.all(np.asarray(num)==target) and np.all(moves>=0)
+            total=target
+            np.testing.assert_allclose(pi.sum(1),1.,atol=1.e-5)
+            cur=checkpoint44(pub,moves,pi,u)
+            p=cur['p'].cpu().numpy()
+            a=cur['a'].cpu().numpy()
+            if total<2048:
+                level=(128,512,1024).index(total)
+                feat=encode44(pub,cur,cur if prev is None else prev,level)
+                best,priorities=self.g.rank(feat)
+                pr=priorities.cpu().numpy()
+                rank=best.cpu().numpy()
+                assert np.isfinite(pr).all()
+            else:
+                rank=pub['child'].argmax(1).cpu().numpy()
+            chosen=moves.copy()
+            if total==128:
+                for j in range(0,len(live),32):
+                    s=slice(j,j+32);part=live[s]
+                    pack=self.g.begin(x[part],seats[part],(moves[s],pi[s],u[s]))
+                    chosen[s]=self.g.finish(x[part],pack)[0]
+            assert np.isfinite(p).all() and np.isfinite(u).all()
+            lead=np.sort(p,axis=1)[:,-1]-np.sort(p,axis=1)[:,-2]
+            drift=np.abs(p-prev['p'].cpu().numpy()).sum(1)*.5 if prev is not None else np.zeros(len(live))
+            keep=[]
+            for k,i in enumerate(live):
+                z=out[i]
+                old=z['trace'][-1] if z['trace'] else None
+                canonical=int(MAP[a[k]])
+                changed=old is not None and old['top']!=canonical
+                swing=abs(float(u[k])-old['v']) if old is not None else 0.
+                disagree=bool(a[k]!=rank[k] or (total==128 and a[k]!=chosen[k]))
+                close=bool(x[i,170]>=.39 and abs(x[i,91]-x[i,153])<.0125)
+                priority=float(pr[k]) if total<2048 else None
+                cutoff=float(self.levels[seats[i],level]) if total<2048 else None
+                extend,reason,net=stopping(total,priority,cutoff,float(lead[k]),changed,disagree,float(drift[k]),swing,close,self.strength)
+                z['trace'].append(dict(n=total,top=canonical,action=int(MAP[chosen[k]]),v=float(u[k]),lead=float(lead[k]),
+                    drift=float(drift[k]),priority=priority,cutoff=cutoff,changed=changed,disagree=disagree,close=close,
+                    net=net,decision=reason))
+                if extend:keep.append(k)
+                else:
+                    z.update(kind='search_response' if total==128 else 'search',sims=total,
+                        a=int(MAP[chosen[k]]),reason=reason,ns=now()-start)
+                    assert z['a'] in legal[i]
+                    finished[ids[i]]=z
+            if not keep:break
+            ix=tensor(np.asarray(keep,dtype='i8'))
+            prev=each(cur,ix)
+            pub=each(pub,ix)
+            live=live[keep]
+            if target>=10000:goal=target+10000
+            elif target==128:goal=512
+            else:goal=min(10000,2*target)
+        assert all(z['a'] in m and (z['sims'] or z['proof'] or len(m)==1) for z,m in zip(out,legal))
+        yield [],finished
+
+

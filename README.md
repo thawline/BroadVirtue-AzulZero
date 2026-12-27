@@ -12,14 +12,15 @@ Two-player Azul agents with frozen weights, offline search and paired match reco
 | [v4.2-c321](editions/versions/v4.2-c321) · Refill search | Gen 2300 · 2,048 | [replication](editions/versions/v4.2-c321/replication.csv) | 607 / 17 / 376 | **60.70%** |
 | [v4.6-r005](editions/versions/v4.6-r005) · Hybrid leaf evaluation | Master · 10,000 | [screen](editions/versions/v4.6-r005/screen.csv) | 68 / 4 / 56 | **53.12%** |
 | [v4.7-s000](editions/versions/v4.7-s000) · Full-tree PUCT | Master · 10,000 | [validation](editions/versions/v4.7-s000/validation.csv) | 286 / 22 / 204 | **55.86%** |
+| [v4.7-s1002](editions/versions/v4.7-s1002) · Continuous PUCT | Master · 10,000 | [validation](editions/versions/v4.7-s1002/validation.csv) | 320 / 17 / 175 | **62.50%** |
 
 Wins are divided by all games. Each opening is played with both seat assignments. The budgets above are the opponent settings. Screens, validations and replications are kept separate.
 
-The frozen round 5 leaf evaluator now drives PUCT throughout the tree. The exploration coefficient is 2 and the first-play penalty is 0.12. Beyond 10,000 visits, the controller combines successive trees.
+This edition retains the round 5 weights. Search extends the live tree across checkpoints and reuses compatible subtrees. Effort is set to 3.25. The 512-game validation excludes the 128-game screen. The observed 62.50% has a paired bootstrap 95% interval of 58.40% to 66.60%. It does not establish a long-run rate above 60%.
 
 ```bash
 python -m pip install -r requirements.txt
-python editions/play.py v4.7-s000
+python editions/play.py v4.7-s1002
 python editions/check.py
 ```
 
