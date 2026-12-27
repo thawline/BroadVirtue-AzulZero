@@ -8,7 +8,7 @@ The source archive includes the student weights. Download a tagged ZIP or check 
 
 ```bash
 python -m pip install -r requirements.txt
-python editions/play.py v4.2-c321
+python editions/play.py v4.6-r005
 python editions/check.py
 ```
 
@@ -27,7 +27,7 @@ git -C .deps/azul-alpha-zero checkout --detach ad1985c532d67312d6cadf3cf1640b65f
 python build_native.py
 python build_native.py --endgame
 python editions/build.py
-python editions/play.py v4.2-c321 --search --seed 2003500000
+python editions/play.py v4.6-r005 --search --seed 1860010240
 ```
 
 The example searches a single board, one leaf at a time. On CPU a long decision may take minutes. Use `--moves` followed by integer public action IDs to replay a prefix after the seed. This reconstructs the board from scratch. A fresh invocation does not inherit the search history of an earlier invocation. To retain compatible trees in a session, keep one Search instance per player, call observe before every move, choose only on the player's turn, then apply the actual move to the referee and commit it to both instances. When using an earlier installed extension, ensure the project root and editions directory have no stale binaries.
@@ -44,3 +44,12 @@ The example searches a single board, one leaf at a time. On CPU a long decision 
 ## Dependencies and attribution
 
 The [Ceramic environment](https://github.com/Swynfel/ceramic/tree/09033bf775034266403f22de18b0d3857553848d) supplies the referee. The public observation format, end features, upstream search dependency and generation 2300 benchmark come from [grzhx/azul-alpha-zero](https://github.com/grzhx/azul-alpha-zero/tree/ad1985c532d67312d6cadf3cf1640b65fd99ff7c). The build checks the exact upstream header IDs and applies edition-specific search changes locally. The student learned from teacher signals and game records. The repository distributes the exported student parameters and integration code. Upstream projects and external weights remain separate. See [license](../LICENSE).
+
+
+## Adaptive editions · 自主搜索
+
+The V4.6 round 5 network combines a frozen backbone with policy and value residuals. Its additional artifacts are stored in extended. The rapid evaluator is an NNUE, and the rank and routing graphs control candidate selection and early checkpoints. The stopping rule inspects agreement, value movement and visit distributions. The effort factor changes when another search stage is worthwhile. It does not impose a total simulation count. Proofs and forced choices can finish before any tree simulation.
+
+The opponent in this group is [ladrilho Master](https://github.com/gcangussu/ladrilho/tree/4469b797747ab225ad43754c813823fd7e40a253), twelfth generation 120, configured for 10,000 visits. The student used Master supervision during development. At play time the student sees only its own search and public observations. These experiments compare configured playing strength, with no equal-time claim.
+
+这一组对战 Master 的一万次配置。学生自主决定搜索量，双方没有统一耗时。模型编号同时标识参数和搜索算法，同一套神经网络可以对应多种搜索版本。
