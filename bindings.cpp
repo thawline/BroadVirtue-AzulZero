@@ -119,6 +119,9 @@ public:
     }
 };
 
+#ifdef AZ22_ENDGAME
+#include "endgame22.hpp"
+#else
 // Tiny fixtures exercise the library's own refill path without simulating a
 // complete match or exposing an API that can alter a live training episode.
 static void supply_checks() {
@@ -189,3 +192,4 @@ PYBIND11_MODULE(ceramic_rl,m) {
         .def("result",&Episode::result);
     azsearch::bind(m);
 }
+#endif

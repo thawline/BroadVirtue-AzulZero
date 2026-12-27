@@ -1,5 +1,25 @@
 # 博德 · BroadVirtue-AzulZero
 
+双人版模型档案。每个版本均附推理权重、搜索配置、棋盘示例和逐局结果。原 V2.1 仍支持 2 至 4 人。
+
+[English](README.md) · [运行说明](editions/README.md) · [版本下载](https://github.com/thawline/BroadVirtue-AzulZero/releases)
+
+| 版本 | 对手 | 样本 | 胜 / 平 / 负 | 纯胜率 |
+|---|---|---|---:|---:|
+| [v4.2-w010](editions/versions/v4.2-w010) · 首次千局验证 | Gen 2300 · 2,048 | [验证](editions/versions/v4.2-w010/validation.csv) | 493 / 35 / 472 | **49.30%** |
+
+纯胜率按胜场除以全部对局数计算。每个开局交换先后手。表中次数是对手的搜索设置，不同开局和对手的胜率不能直接比较。
+
+第 10 轮学生对第 2300 代的首个千局验证。纯胜率 49.30%，平局折半得分率 51.05%。
+
+```bash
+python -m pip install -r requirements.txt
+python editions/play.py v4.2-w010
+python editions/check.py
+```
+
+## 原 V2.1 版本
+
 [English](README.md) · [模型说明](MODEL_CARD.md) · [下载 5 万局模型](weights/azulzero-v2.1-50k.pt) · [逐局比分](benchmarks/games.csv)
 
 博德是一款面向《花砖物语》标准彩墙版的离线研究模型。**同一套 811,405 个参数**可以处理双人、三人、四人对局。BroadVirtue 取“博大的美德”之意。

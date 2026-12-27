@@ -48,7 +48,8 @@ unity = deps / "core.cpp"
 unity.write_text("using uint = unsigned int;\n#include <sstream>\n#include <algorithm>\n" +
                  "".join(f'#include "{p.name if p in edits else p.relative_to(src).as_posix()}"\n'
                          for p in sources))
-output = deps / ("ceramic_rl" + sysconfig.get_config_var("EXT_SUFFIX"))
+extra = sys.argv[1:] == ["--endgame"]
+output = deps / (("ceramic_endgame" if extra else "ceramic_rl") + sysconfig.get_config_var("EXT_SUFFIX"))
 if os.name == "nt":
     import ziglang
     compiler = [Path(ziglang.__file__).parent / "zig.exe", "c++"]
@@ -57,12 +58,13 @@ else:
     compiler = [os.environ.get("CXX", "c++"), "-fPIC"]
     ldflags = ["-undefined", "dynamic_lookup"] if sys.platform=="darwin" else []
 subprocess.run([*compiler, "-std=c++17", "-O2", "-g0", "-DNDEBUG",
-                "-shared", "-I", src, "-I", src/"state", "-I", src/"game",
+                *(["-DAZ22_ENDGAME"] if extra else []), "-shared", "-I", src, "-I", src/"state", "-I", src/"game",
                 "-I", pybind11.get_include(), "-I", sysconfig.get_path("include"),
                 unity, "bindings.cpp", *ldflags, "-o", output], check=True)
 # Preserve the working extension on compiler or import errors.
-subprocess.run([sys.executable, "-c",
-                "import ceramic_rl as c; c._supply_checks(); assert hasattr(c,'SearchTree')"],
-               cwd=deps,check=True)
+check = "import ceramic_rl as c; c._supply_checks(); assert hasattr(c,'SearchTree')"
+if extra:
+    check = f"import sys;sys.path.append({str(base)!r});"+check+";import ceramic_endgame as e;assert e.solve(c.Episode(2,1)) is None"
+subprocess.run([sys.executable,"-c",check],cwd=deps,check=True)
 output.replace(base/output.name)
 print("Built",output.name)

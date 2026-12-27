@@ -25,3 +25,5 @@ az21_checks/
 .vscode/
 *.pt
 !weights/azulzero-v2.1-50k.pt
+!editions/nets/*/weights.pt
+!editions/extended/components.pt

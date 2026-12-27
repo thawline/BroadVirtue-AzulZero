@@ -1,5 +1,25 @@
 # BroadVirtue-AzulZero · 博德
 
+Two-player Azul agents with frozen weights, offline search and paired match records. The original V2.1 release below also supports three and four players.
+
+[中文说明](README.zh-CN.md) · [Run an edition](editions/README.md) · [Releases](https://github.com/thawline/BroadVirtue-AzulZero/releases)
+
+| Edition | Opponent | Sample | W / D / L | Strict wins |
+|---|---|---|---:|---:|
+| [v4.2-w010](editions/versions/v4.2-w010) · First paired benchmark | Gen 2300 · 2,048 | [validation](editions/versions/v4.2-w010/validation.csv) | 493 / 35 / 472 | **49.30%** |
+
+Wins are divided by all games. Each opening is played with both seat assignments. The budgets above are the opponent settings. Screens, validations and replications are kept separate.
+
+Wave 10 is the first student in this series with a 1,000-game validation. The smaller screen is excluded. Its 49.30% strict win rate and 51.05% half-draw score describe the same games.
+
+```bash
+python -m pip install -r requirements.txt
+python editions/play.py v4.2-w010
+python editions/check.py
+```
+
+## Original V2.1 release
+
 **An 811,405-parameter PyTorch agent for 2–4 player Azul.** Run the released policy on a CPU, inspect a move, or build the C++ search extension to train and evaluate your own agent.
 
 **博德 · 花砖物语 AI** 用一个小模型处理双人、三人和四人局。仓库提供 5 万局训练结束时的权重、三个开局示例、训练代码和 4,000 局双人测试记录。

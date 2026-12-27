@@ -1,0 +1,29 @@
+{
+  "edition": "v4.2-w010",
+  "net": 10,
+  "engine": "duel4",
+  "graph_sha256": "8ab39110dd55a7f5776671bf46b99267f365013de9f2e26588c3e53040656812",
+  "simulations": 2048,
+  "solver_depth": 6,
+  "opponent": "grzhx generation 2300",
+  "opponent_visits": 2048,
+  "training_checkpoint_sha256": "cad03334a640bf05f1240577e70d8031957f9f7a772e89e7a2924c8e20bc1c17",
+  "opponent_sha256": "564b4034879d9d62d159ee8acb2097095fdc3e7fde7941577b776a20e914fc2e",
+  "evaluations": {
+    "validation": {
+      "wdl": [
+        493,
+        35,
+        472
+      ],
+      "strict": 0.493,
+      "points": 0.5105,
+      "wins_by_seat": [
+        284,
+        209
+      ],
+      "first": 1700100000,
+      "last": 1700100499
+    }
+  }
+}
