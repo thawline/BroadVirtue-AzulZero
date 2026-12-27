@@ -11,14 +11,15 @@ Two-player Azul agents with frozen weights, offline search and paired match reco
 | [v4.2-c321](editions/versions/v4.2-c321) · Refill search | Gen 2300 · 2,048 | [validation](editions/versions/v4.2-c321/validation.csv) | 600 / 23 / 377 | **60.00%** |
 | [v4.2-c321](editions/versions/v4.2-c321) · Refill search | Gen 2300 · 2,048 | [replication](editions/versions/v4.2-c321/replication.csv) | 607 / 17 / 376 | **60.70%** |
 | [v4.6-r005](editions/versions/v4.6-r005) · Hybrid leaf evaluation | Master · 10,000 | [screen](editions/versions/v4.6-r005/screen.csv) | 68 / 4 / 56 | **53.12%** |
+| [v4.7-s000](editions/versions/v4.7-s000) · Full-tree PUCT | Master · 10,000 | [validation](editions/versions/v4.7-s000/validation.csv) | 286 / 22 / 204 | **55.86%** |
 
 Wins are divided by all games. Each opening is played with both seat assignments. The budgets above are the opponent settings. Screens, validations and replications are kept separate.
 
-Round 5 combines an updated policy and WDL head, tactical scouting, a reply model and adaptive search. This 128-game screen against a new opponent was used for selection. Treat it as exploratory.
+The frozen round 5 leaf evaluator now drives PUCT throughout the tree. The exploration coefficient is 2 and the first-play penalty is 0.12. Beyond 10,000 visits, the controller combines successive trees.
 
 ```bash
 python -m pip install -r requirements.txt
-python editions/play.py v4.6-r005
+python editions/play.py v4.7-s000
 python editions/check.py
 ```
 

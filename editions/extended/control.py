@@ -215,6 +215,9 @@ class Agent:
         self.tb.configure(.875)
         self.version=4600000
         self.stages=self.epochs
+        if module!='fast443':
+            self.tb.puct47(conf['variant'],conf['cpuct'],conf['fpu'])
+            self.version=4700000
     def close(self):
         self.pool.shutdown(wait=True)
     def quickprior(self,x,moves):
